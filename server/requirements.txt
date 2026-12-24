@@ -1,0 +1,5 @@
+# Опциональный локальный Silero TTS-сервер.
+# Установка: pip install -r server/requirements.txt
+torch>=2.0
+torchaudio>=2.0
+numpy>=1.24

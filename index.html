@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101f">
+  <meta name="description" content="Морской бой с ИИ-соперником: голосовые выстрелы, живые реплики, загадка вместо жеребьёвки и яркая морская атмосфера.">
+  <title>Морской бой с характером</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2349e6ff'/%3E%3Cstop offset='1' stop-color='%23ff5f9e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2308142a'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2349e6ff'/%3E%3Cpath d='M32 32l13-13' stroke='%23ff5f9e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <div class="ocean-bg" aria-hidden="true">
+    <span class="glow glow-1"></span>
+    <span class="glow glow-2"></span>
+    <span class="glow glow-3"></span>
+    <div class="stars"></div>
+    <span class="bubble bubble-1"></span>
+    <span class="bubble bubble-2"></span>
+    <span class="bubble bubble-3"></span>
+    <span class="bubble bubble-4"></span>
+    <span class="bubble bubble-5"></span>
+    <span class="bubble bubble-6"></span>
+    <svg class="wave wave-back" viewBox="0 0 1440 240" preserveAspectRatio="none"><path d="M0,128 C220,40 420,210 720,128 C1020,46 1220,200 1440,110 L1440,240 L0,240 Z"/></svg>
+    <svg class="wave wave-front" viewBox="0 0 1440 240" preserveAspectRatio="none"><path d="M0,150 C240,80 460,210 720,150 C980,90 1220,210 1440,140 L1440,240 L0,240 Z"/></svg>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" type="button" data-tab="play" aria-label="Морской бой с характером — вкладка «Игра»">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#49e6ff"/>
+              <stop offset="1" stop-color="#ff5f9e"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="46" height="46" rx="15" fill="#0a1c36" stroke="url(#brandGrad)" stroke-width="2"/>
+          <circle cx="24" cy="24" r="12" fill="none" stroke="#9fd8ff" stroke-opacity=".45" stroke-width="1.6"/>
+          <circle cx="24" cy="24" r="6.5" fill="none" stroke="#9fd8ff" stroke-opacity=".28" stroke-width="1.4"/>
+          <path d="M24 24 35 13" stroke="#ff7aa8" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="3.4" fill="#49e6ff"/>
+          <circle cx="16" cy="30" r="1.7" fill="#fff"/>
+        </svg>
+        <span class="brand-text">
+          <strong>МОРСКОЙ БОЙ</strong>
+          <small>с характером</small>
+        </span>
+      </button>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы игры">
+        <button class="tab is-active" type="button" role="tab" id="tab-btn-play" data-tab="play" aria-selected="true" aria-controls="tab-play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 12l5.5-5.5M12 4v2M4 12h2"/></svg>
+          Игра
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-btn-stats" data-tab="stats" aria-selected="false" aria-controls="tab-stats" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/></svg>
+          Статистика
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-btn-settings" data-tab="settings" aria-selected="false" aria-controls="tab-settings" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 12h2M11 12h9M4 17h6M15 17h5"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="12.5" cy="17" r="2.2"/></svg>
+          Настройки
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="ai-chip" id="ai-chip" title="Источник реплик соперника">
+          <span class="status-dot"></span>
+          <span id="ai-chip-text">Локальные реплики</span>
+        </div>
+        <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="true" aria-label="Выключить озвучку реплик" title="Озвучка реплик">
+          <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <!-- ============ ИГРА ============ -->
+    <section id="tab-play" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-btn-play">
+      <section class="persona-hero panel" aria-label="Твой соперник">
+        <div class="persona-id">
+          <div class="avatar" id="persona-avatar" aria-hidden="true">
+            <span class="avatar-initial" id="persona-initial">Н</span>
+            <span class="mood-badge" id="mood-emoji">😜</span>
+          </div>
+          <div class="persona-copy">
+            <span class="kicker" id="persona-kicker">Твоя соперница</span>
+            <h1><span id="persona-name">Ника</span> <span class="persona-role" id="persona-role">штурман с острым языком</span></h1>
+            <p id="persona-tagline">Дерзкая, азартная, любит подколоть и слегка флиртует.</p>
+          </div>
+        </div>
+        <div class="persona-status">
+          <div class="mood-pill" id="mood-pill">
+            <span class="mood-dot" id="mood-dot" aria-hidden="true"></span>
+            <span id="mood-label">Игривый настрой</span>
+          </div>
+          <div class="voice-wave" id="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </section>
+
+      <!-- Жеребьёвка -->
+      <section id="phase-draw" class="phase draw-layout" aria-labelledby="riddle-heading">
+        <div class="panel riddle-panel">
+          <header class="phase-head">
+            <div>
+              <span class="kicker">Жеребьёвка</span>
+              <h2 id="riddle-heading">Загадка от <span data-persona-genitive>Ники</span></h2>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="riddle-replay" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg>
+              Прослушать
+            </button>
+          </header>
+
+          <div class="riddle-stage">
+            <div class="riddle-orb" aria-hidden="true">
+              <span class="orb-ring ring-1"></span>
+              <span class="orb-ring ring-2"></span>
+              <span class="orb-mark">?</span>
+            </div>
+            <p class="riddle-text" id="riddle-text">Загадка загружается…</p>
+          </div>
+
+          <div class="riddle-options" id="riddle-options" role="group" aria-label="Варианты ответа"></div>
+
+          <div class="riddle-verdict" id="riddle-verdict" role="status" aria-live="polite" hidden>
+            <div class="verdict-icon" id="verdict-icon" aria-hidden="true">✓</div>
+            <div class="verdict-copy">
+              <strong id="verdict-title">Верно!</strong>
+              <p id="verdict-text"></p>
+            </div>
+            <button class="btn btn-primary" id="riddle-continue" type="button">К расстановке <span aria-hidden="true">→</span></button>
+          </div>
+
+          <div class="voice-answer">
+            <button class="mic-btn" id="riddle-mic" type="button" aria-label="Ответить голосом" title="Ответить голосом">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
+            </button>
+            <form class="chat-form" id="riddle-form" autocomplete="off">
+              <label class="sr-only" for="riddle-answer">Ответ на загадку</label>
+              <input class="input" id="riddle-answer" type="text" maxlength="80" placeholder="Или напиши ответ: «Время», «Яма»…">
+              <button class="send-btn" type="submit" aria-label="Ответить">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </form>
+          </div>
+          <p class="microcopy" id="riddle-first-note">Угадаешь — первый ход твой. Не угадаешь — первой стреляет соперница. Жеребьёвка честная, без поддавков.</p>
+        </div>
+
+        <aside class="panel draw-aside">
+          <span class="kicker">Как проходит жеребьёвка</span>
+          <h3>Три шага до первого залпа</h3>
+          <ol class="how-list">
+            <li><span class="how-num">1</span><div><strong>Слушай загадку</strong><small>Загадка прозвучит вслух — её можно повторить.</small></div></li>
+            <li><span class="how-num">2</span><div><strong>Выбирай картинку</strong><small>Нажми на вариант или скажи ответ голосом.</small></div></li>
+            <li><span class="how-num">3</span><div><strong>Получи первый ход</strong><small>Правильный ответ — и первый выстрел за тобой.</small></div></li>
+          </ol>
+          <div class="aside-note">
+            <span class="note-icon" aria-hidden="true">🧠</span>
+            <p>Не угадал? Не беда: первый ход достанется сопернику, зато будет время присмотреться к его манере стрелять.</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Расстановка -->
+      <section id="phase-setup" class="phase setup-layout" aria-labelledby="setup-heading" hidden>
+        <div class="panel board-panel">
+          <header class="phase-head">
+            <div>
+              <span class="kicker">Шаг 2</span>
+              <h2 id="setup-heading">Расставь свой флот</h2>
+            </div>
+            <span class="chip" id="setup-progress">0 / 10 кораблей</span>
+          </header>
+          <div class="board-wrap setup-board-wrap">
+            <div class="board board-player" id="setup-board" role="grid" aria-label="Твоё поле для расстановки кораблей"></div>
+          </div>
+          <p class="microcopy">Корабли не могут касаться друг друга даже углами. Клик по поставленному кораблю снимает его.</p>
+        </div>
+
+        <aside class="panel fleet-panel">
+          <header class="phase-head">
+            <div>
+              <span class="kicker">Твой флот</span>
+              <h2>Выбери корабль</h2>
+            </div>
+          </header>
+          <div class="fleet-dock" id="fleet-dock" role="group" aria-label="Корабли для расстановки"></div>
+
+          <div class="setup-orientation">
+            <button class="btn btn-secondary" id="btn-rotate" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
+              Повернуть <kbd>R</kbd>
+            </button>
+            <span class="orientation-label" id="orientation-label">Горизонтально</span>
+          </div>
+
+          <div class="setup-actions">
+            <button class="btn btn-secondary" id="btn-random" type="button">Расставить случайно</button>
+            <button class="btn btn-ghost" id="btn-clear" type="button">Очистить</button>
+          </div>
+
+          <button class="btn btn-primary btn-xl" id="btn-start-battle" type="button" disabled>В бой! <span aria-hidden="true">→</span></button>
+          <p class="microcopy" id="setup-hint">Выбери корабль в доке и кликни по полю. Наведи курсор, чтобы увидеть, куда он встанет.</p>
+        </aside>
+      </section>
+
+      <!-- Бой -->
+      <section id="phase-battle" class="phase" aria-label="Морской бой" hidden>
+        <div class="battle-topbar panel">
+          <div class="turn-status" id="turn-status" data-turn="player" role="status" aria-live="polite">
+            <span class="turn-radar" aria-hidden="true"></span>
+            <div>
+              <strong id="turn-title">Твой ход</strong>
+              <span id="turn-subtitle">Выбери клетку на поле соперника или скажи «Бэ пять»</span>
+            </div>
+          </div>
+          <div class="score-chips">
+            <div class="score-chip score-player">
+              <span>Ты потопил</span>
+              <strong id="score-player">0</strong>
+              <small>из 10</small>
+            </div>
+            <div class="score-chip score-ai">
+              <span id="score-ai-label">Ника потопила</span>
+              <strong id="score-ai">0</strong>
+              <small>из 10</small>
+            </div>
+          </div>
+          <div class="battle-actions">
+            <button class="btn btn-ghost btn-sm" id="btn-surrender" type="button">Сдаться</button>
+            <button class="btn btn-primary btn-sm" id="btn-rematch-top" type="button" hidden>Реванш</button>
+          </div>
+        </div>
+
+        <div class="battle-layout">
+          <div class="boards" id="boards">
+            <article class="board-card panel" id="enemy-card" aria-labelledby="enemy-board-title">
+              <header class="board-head">
+                <div>
+                  <span class="kicker">Поле соперника</span>
+                  <h3 id="enemy-board-title">Флот Ники</h3>
+                </div>
+                <span class="board-badge" id="enemy-badge">Твой ход</span>
+              </header>
+              <div class="board-wrap" id="enemy-board-wrap">
+                <div class="board board-enemy" id="enemy-board" role="grid" aria-label="Поле соперника"></div>
+                <div class="board-cover" id="enemy-cover">
+                  <span class="cover-art" aria-hidden="true">🌊</span>
+                  <strong id="enemy-cover-title">Твой ход</strong>
+                  <span id="enemy-cover-text">Поле соперника откроется, когда придёт твоё время</span>
+                </div>
+              </div>
+              <p class="board-foot" id="enemy-foot">Клетки, куда ты уже стрелял, отмечены. Попал — стреляй ещё.</p>
+            </article>
+
+            <article class="board-card panel" id="player-card" aria-labelledby="player-board-title">
+              <header class="board-head">
+                <div>
+                  <span class="kicker">Твоё поле</span>
+                  <h3 id="player-board-title">Твоя гавань</h3>
+                </div>
+                <span class="board-badge" id="player-badge">Соперник целится</span>
+              </header>
+              <div class="board-wrap" id="player-board-wrap">
+                <div class="board board-player" id="player-board" role="grid" aria-label="Твоё поле"></div>
+                <div class="board-cover" id="player-cover">
+                  <span class="cover-art" aria-hidden="true">🧭</span>
+                  <strong id="player-cover-title">Соперник целится</strong>
+                  <span id="player-cover-text">Твоё поле под прицелом. Смотри, куда он выстрелит</span>
+                </div>
+              </div>
+              <p class="board-foot" id="player-foot">Твои корабли подсвечены. Раненые клетки горят, потопленные уходят на дно.</p>
+            </article>
+          </div>
+
+          <aside class="panel chat-panel" aria-label="Чат с соперником">
+            <header class="chat-head">
+              <div class="chat-avatar" id="chat-avatar" aria-hidden="true"><span id="chat-initial">Н</span></div>
+              <div class="chat-who">
+                <strong id="chat-name">Ника</strong>
+                <span id="chat-status">на связи</span>
+              </div>
+              <div class="chat-wave" id="chat-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            </header>
+
+            <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Диалог с соперником"></div>
+
+            <div class="chat-suggestions" id="chat-suggestions" aria-label="Быстрые фразы">
+              <button class="chip-btn" type="button" data-suggestion="Как настроение?">Как настроение?</button>
+              <button class="chip-btn" type="button" data-suggestion="Ты боишься проиграть?">Ты боишься?</button>
+              <button class="chip-btn" type="button" data-suggestion="Похвали меня!">Похвали меня</button>
+              <button class="chip-btn" type="button" data-suggestion="Привет!">Привет!</button>
+            </div>
+
+            <div class="chat-composer">
+              <button class="mic-btn mic-btn-sm" id="chat-mic" type="button" aria-label="Сказать голосом" title="Сказать голосом">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
+              </button>
+              <form class="chat-form" id="chat-form" autocomplete="off">
+                <label class="sr-only" for="chat-input">Координата или сообщение сопернику</label>
+                <input class="input" id="chat-input" type="text" maxlength="300" placeholder="Скажи координату или просто поболтай…">
+                <button class="send-btn" type="submit" aria-label="Отправить">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </form>
+            </div>
+            <p class="chat-hint" id="chat-hint">Голосом: «Бэ пять» — выстрел. Любая фраза — разговор.</p>
+          </aside>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ СТАТИСТИКА ============ -->
+    <section id="tab-stats" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-stats" hidden>
+      <header class="page-head">
+        <div>
+          <span class="kicker">Твой формуляр</span>
+          <h1>Статистика</h1>
+          <p>Каждая партия остаётся в судовом журнале этого браузера. Соперники не забывают ни побед, ни поражений.</p>
+        </div>
+        <button class="btn btn-primary" id="stats-new-game" type="button">Новая партия <span aria-hidden="true">→</span></button>
+      </header>
+      <div id="stats-content"></div>
+    </section>
+
+    <!-- ============ НАСТРОЙКИ ============ -->
+    <section id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-settings" hidden>
+      <header class="page-head">
+        <div>
+          <span class="kicker">Штурманская</span>
+          <h1>Настройки</h1>
+          <p>Выбери собеседника, голос и подключение к ИИ. Всё хранится только в твоём браузере.</p>
+        </div>
+      </header>
+
+      <form id="settings-form" class="settings-grid" novalidate>
+        <!-- Соперник -->
+        <section class="panel settings-card">
+          <header class="settings-head">
+            <span class="settings-icon" aria-hidden="true">🎭</span>
+            <div><h2>Соперник</h2><p>От выбора зависят характер, голос и манера подкалывать.</p></div>
+          </header>
+
+          <div class="persona-picker" role="radiogroup" aria-label="Выбор соперника">
+            <label class="persona-option persona-option-nika">
+              <input type="radio" name="personaId" value="nika">
+              <span class="persona-option-inner">
+                <span class="mini-avatar mini-avatar-nika" aria-hidden="true">Н</span>
+                <span class="persona-option-copy"><strong>Ника</strong><small>Дерзкая, азартная, с лёгким флиртом. Называет вещи своими именами.</small></span>
+                <span class="option-check" aria-hidden="true">✓</span>
+              </span>
+            </label>
+            <label class="persona-option persona-option-yan">
+              <input type="radio" name="personaId" value="yan">
+              <span class="persona-option-inner">
+                <span class="mini-avatar mini-avatar-yan" aria-hidden="true">Я</span>
+                <span class="persona-option-copy"><strong>Ян</strong><small>Невозмутимый стратег с сухим юмором. Говорит редко, но метко.</small></span>
+                <span class="option-check" aria-hidden="true">✓</span>
+              </span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">Как к тебе обращаться</span>
+            <input class="input" id="player-name" type="text" maxlength="24" placeholder="Капитан" autocomplete="nickname">
+          </label>
+        </section>
+
+        <!-- Голос -->
+        <section class="panel settings-card">
+          <header class="settings-head">
+            <span class="settings-icon" aria-hidden="true">🎙️</span>
+            <div><h2>Голос</h2><p>Русская озвучка реплик и звуки интерфейса.</p></div>
+          </header>
+
+          <label class="switch-row">
+            <span><strong>Озвучивать реплики</strong><small>Соперник говорит вслух. Если выключить — текст останется в чате.</small></span>
+            <input class="switch" id="voice-enabled" type="checkbox">
+          </label>
+          <label class="switch-row">
+            <span><strong>Звуковые эффекты</strong><small>Всплеск, попадание и потопление — короткие синтезированные звуки.</small></span>
+            <input class="switch" id="sfx-enabled" type="checkbox">
+          </label>
+
+          <label class="field">
+            <span class="field-label">Движок озвучки</span>
+            <select class="input select" id="tts-provider">
+              <option value="browser">Голос браузера (Web Speech API)</option>
+              <option value="silero">Silero TTS — свой сервер (без фильтров)</option>
+            </select>
+          </label>
+
+          <div class="settings-subgroup" id="browser-tts-fields">
+            <label class="field">
+              <span class="field-label">Голос браузера</span>
+              <select class="input select" id="tts-voice">
+                <option value="">Авто — подобрать под персонажа</option>
+              </select>
+              <small class="field-hint">Список зависит от системы. На Windows и macOS русские голоса обычно уже установлены; в Chrome и Edge выбор шире.</small>
+            </label>
+            <div class="range-grid">
+              <label class="field">
+                <span class="field-label">Скорость <output id="tts-rate-value">1.00×</output></span>
+                <input type="range" id="tts-rate" min="0.7" max="1.4" step="0.05">
+              </label>
+              <label class="field">
+                <span class="field-label">Высота тона <output id="tts-pitch-value">1.00×</output></span>
+                <input type="range" id="tts-pitch" min="0.7" max="1.3" step="0.05">
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-subgroup" id="silero-fields" hidden>
+            <label class="field">
+              <span class="field-label">Адрес Silero-сервера</span>
+              <input class="input" id="silero-url" type="url" placeholder="http://localhost:8765/tts" spellcheck="false">
+              <small class="field-hint">Готовый сервер лежит в <code>server/silero_tts.py</code>. Запусти его локально — и голос пойдёт через открытую русскую модель Silero без облачных фильтров. Если сервер недоступен, озвучка сама переключится на голос браузера.</small>
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn btn-secondary" id="voice-test" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg>
+              Проверить голос
+            </button>
+            <span class="inline-status" id="voice-test-status" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <!-- ИИ -->
+        <section class="panel settings-card settings-card-wide">
+          <header class="settings-head">
+            <span class="settings-icon" aria-hidden="true">🧠</span>
+            <div>
+              <h2>ИИ-собеседник</h2>
+              <p>Подключи OpenAI-совместимую модель без цензуры. Без подключения работает встроенная персона с готовыми репликами.</p>
+            </div>
+            <span class="chip" id="llm-status-chip">Локальные реплики</span>
+          </header>
+
+          <label class="switch-row">
+            <span><strong>Использовать LLM для реплик</strong><small>Если выключить или ключ не задан, соперник говорит заготовками. Игра работает в обоих режимах.</small></span>
+            <input class="switch" id="llm-enabled" type="checkbox">
+          </label>
+
+          <div class="llm-grid">
+            <label class="field">
+              <span class="field-label">Быстрый пресет</span>
+              <select class="input select" id="llm-preset">
+                <option value="">Выбери готовый вариант…</option>
+              </select>
+              <small class="field-hint" id="llm-preset-note">Пресет заполнит адрес и модель. Ключ и температуру можно менять отдельно.</small>
+            </label>
+            <label class="field">
+              <span class="field-label">Base URL (OpenAI-совместимый)</span>
+              <input class="input" id="llm-base-url" type="url" placeholder="https://openrouter.ai/api/v1" spellcheck="false" autocomplete="off">
+              <small class="field-hint">OpenRouter, Ollama, LM Studio, vLLM или собственный прокси. Адрес должен разрешать запросы из браузера (CORS).</small>
+            </label>
+            <label class="field">
+              <span class="field-label">Модель</span>
+              <input class="input" id="llm-model" type="text" placeholder="cognitivecomputations/dolphin-mistral-24b-venice-edition" spellcheck="false" autocomplete="off">
+              <small class="field-hint">Для OpenRouter пресета — Venice Uncensored. Для Ollama — <code>dolphin3:8b</code>.</small>
+            </label>
+            <label class="field">
+              <span class="field-label">API-ключ</span>
+              <input class="input" id="llm-api-key" type="password" placeholder="sk-or-v1-… (для локального сервера не нужен)" spellcheck="false" autocomplete="off">
+              <small class="field-hint">Ключ хранится только в localStorage этого браузера и уходит напрямую выбранному провайдеру. Для публичного сайта лучше свой прокси.</small>
+            </label>
+            <label class="field field-range">
+              <span class="field-label">Температура <output id="llm-temperature-value">0.90</output></span>
+              <input type="range" id="llm-temperature" min="0" max="1.5" step="0.05">
+              <small class="field-hint">Выше — более неожиданные и живые реплики. 0.8–1.0 — золотая середина.</small>
+            </label>
+          </div>
+
+          <div class="llm-notes">
+            <p><strong>OpenRouter:</strong> получи ключ на <code>openrouter.ai/keys</code> и вставь его выше. Модель Venice Uncensored от Dolphin отвечает без морализаторства.</p>
+            <p><strong>Ollama локально:</strong> запусти <code>OLLAMA_ORIGINS=* ollama serve</code>, затем <code>ollama pull dolphin3:8b</code>. Ключ не нужен, данные не покидают машину.</p>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn btn-secondary" id="llm-test" type="button">Проверить подключение</button>
+            <span class="inline-status" id="llm-test-status" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <!-- Интерфейс и данные -->
+        <section class="panel settings-card">
+          <header class="settings-head">
+            <span class="settings-icon" aria-hidden="true">✨</span>
+            <div><h2>Интерфейс и данные</h2><p>Анимации, звук и судовой журнал.</p></div>
+          </header>
+          <label class="switch-row">
+            <span><strong>Анимации</strong><small>Плавные переходы, волны, всплески и эмоции. При системном «уменьшить движение» часть эффектов отключается сама.</small></span>
+            <input class="switch" id="animations-enabled" type="checkbox">
+          </label>
+          <div class="settings-actions settings-actions-split">
+            <button class="btn btn-danger-ghost" id="reset-stats" type="button">Очистить статистику</button>
+            <span class="inline-status" id="save-status" role="status" aria-live="polite">Изменения сохраняются автоматически</span>
+          </div>
+        </section>
+
+        <!-- Будущий режим -->
+        <section class="panel strip-teaser settings-card-wide">
+          <header class="strip-head">
+            <span class="badge-18">18+</span>
+            <div>
+              <span class="kicker">Лаборатория • скоро</span>
+              <h2>Режим «На раздевание»</h2>
+            </div>
+            <span class="soon-chip">в разработке</span>
+          </header>
+          <p>Механика уже продумана, но появится отдельным шагом: с явным согласием обоих, стоп-словом и без откровенных сцен. Сейчас игра идёт в обычном режиме.</p>
+          <details class="strip-details">
+            <summary>Как это будет работать</summary>
+            <ul>
+              <li>У каждого — набор «снаряжения» (например: фуражка, шарф, китель, ботинки). Предметы не иллюстрируются откровенно.</li>
+              <li>Потопленный корабль — соперник снимает один предмет по своему выбору. Победа в партии — финальный раунд.</li>
+              <li>Перед стартом — экран согласия 18+ и выбор безопасного слова. В любой момент партию можно остановить без потери статистики.</li>
+              <li>Всё остаётся текстом и голосом; режим выключен по умолчанию и не влияет на обычную игру.</li>
+            </ul>
+          </details>
+        </section>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Морской бой с характером</span>
+    <span class="footer-dot" aria-hidden="true">•</span>
+    <span>статичный сайт для GitHub Pages, без сборки</span>
+    <span class="footer-dot" aria-hidden="true">•</span>
+    <span>твои данные остаются в браузере</span>
+  </footer>
+
+  <!-- Результат выстрела -->
+  <div class="result-banner" id="result-banner" role="status" aria-live="assertive" hidden>
+    <span class="result-symbol" id="result-symbol" aria-hidden="true">•</span>
+    <div class="result-copy">
+      <strong id="result-title">МИМО</strong>
+      <span id="result-subtitle">Б5 · твой выстрел</span>
+    </div>
+  </div>
+
+  <!-- Модалка окончания партии -->
+  <div class="modal-backdrop" id="gameover-modal" hidden>
+    <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="gameover-title" aria-describedby="gameover-subtitle">
+      <div class="modal-rays" aria-hidden="true"></div>
+      <span class="modal-emoji" id="gameover-emoji" aria-hidden="true">🏆</span>
+      <span class="kicker" id="gameover-kicker">Партия окончена</span>
+      <h2 id="gameover-title">Победа!</h2>
+      <p id="gameover-subtitle"></p>
+      <div class="gameover-stats" id="gameover-stats"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-xl" id="btn-rematch-modal" type="button">Реванш <span aria-hidden="true">↻</span></button>
+        <button class="btn btn-secondary" id="btn-inspect" type="button">Посмотреть поле</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "sea-battle-ai",
+  "version": "1.0.0",
+  "description": "Морской бой с ИИ-собеседником: голосовой ввод/озвучка, загадка вместо жеребьёвки, статистика, настройки. Статический SPA для GitHub Pages.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8080"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/example/sea-battle-ai.git"
+  },
+  "license": "MIT"
+}
