@@ -244,6 +244,7 @@
             </div>
           </div>
           <div class="battle-actions">
+            <button class="btn btn-ghost btn-sm" id="btn-peek" type="button" hidden aria-pressed="false">Показать своё поле</button>
             <button class="btn btn-ghost btn-sm" id="btn-surrender" type="button">Сдаться</button>
             <button class="btn btn-primary btn-sm" id="btn-rematch-top" type="button" hidden>Реванш</button>
           </div>
@@ -415,6 +416,7 @@
               </select>
               <small class="field-hint">Список зависит от системы. На Windows и macOS русские голоса обычно уже установлены; в Chrome и Edge выбор шире.</small>
               <small class="field-hint" id="tts-diagnostics" role="status" aria-live="polite"></small>
+              <small class="field-hint tts-links">Нет русского голоса? Поставь TTS-движок с русским языком: <a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer">Речевые сервисы Google</a>, <a href="https://github.com/RHVoice/RHVoice/releases" target="_blank" rel="noopener noreferrer">RHVoice</a> или <a href="https://github.com/espeak-ng/espeak-ng/releases" target="_blank" rel="noopener noreferrer">eSpeak NG</a> — и выбери движок в настройках Android: <em>Языки и ввод → Синтез речи</em>.</small>
             </label>
             <div class="range-grid">
               <label class="field">

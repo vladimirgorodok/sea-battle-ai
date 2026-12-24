@@ -34,6 +34,8 @@ let activeComposer = null;
 let voiceSpeaking = false;
 let lastEventPhrase = {};
 let lastChatSpeak = null;
+let peekOwn = false;
+let boardFocus = 'enemy';
 
 const els = {
   tabBtn: (id) => document.getElementById(`tab-btn-${id}`),
@@ -91,6 +93,10 @@ const els = {
   scoreAiLabel: document.getElementById('score-ai-label'),
   btnSurrender: document.getElementById('btn-surrender'),
   btnRematchTop: document.getElementById('btn-rematch-top'),
+  btnPeek: document.getElementById('btn-peek'),
+  boards: document.getElementById('boards'),
+  enemyCard: document.getElementById('enemy-card'),
+  playerCard: document.getElementById('player-card'),
   enemyBoard: document.getElementById('enemy-board'),
   playerBoard: document.getElementById('player-board'),
   enemyCover: document.getElementById('enemy-cover'),
@@ -323,8 +329,32 @@ async function appendChatMessage(side, text, emotion = 'neutral', source = '') {
   return el;
 }
 
+function applyBoardFocus() {
+  if (!els.enemyCard || !els.playerCard) return;
+  const inBattle = Boolean(game && game.phase === 'battle');
+  const playerTurn = Boolean(game && game.turn === 'player');
+  let focus = boardFocus;
+  if (focus !== 'both' && inBattle) {
+    if (inBattle && playerTurn && peekOwn) focus = 'player';
+    else focus = playerTurn ? 'enemy' : 'player';
+  }
+  els.enemyCard.hidden = focus === 'player';
+  els.playerCard.hidden = focus === 'enemy';
+  els.boards.dataset.focus = focus;
+  els.enemyCover.hidden = true;
+  els.playerCover.hidden = true;
+  if (els.btnPeek) {
+    const canPeek = inBattle && playerTurn;
+    els.btnPeek.hidden = !canPeek;
+    els.btnPeek.textContent = peekOwn ? 'К полю соперника' : 'Показать своё поле';
+    els.btnPeek.setAttribute('aria-pressed', String(canPeek && peekOwn));
+  }
+}
+
 function setStatus(whose, subtitle) {
   const player = whose === 'player';
+  peekOwn = false;
+  boardFocus = 'enemy';
   els.turnStatus.dataset.turn = whose;
   els.turnTitle.textContent = player ? 'Твой ход' : `Ходит ${persona.name}`;
   els.turnSubtitle.textContent = subtitle || (player ? 'Выбери клетку на поле соперника или скажи «Бэ пять»' : `${persona.name} целится…`);
@@ -334,8 +364,7 @@ function setStatus(whose, subtitle) {
     card.classList.toggle('enemy-active', player && card.id === 'enemy-card');
     card.classList.toggle('ai-active', !player && card.id === 'player-card');
   });
-  els.enemyCover.hidden = player;
-  els.playerCover.hidden = !player;
+  applyBoardFocus();
 }
 
 function renderCell(boardEl, index, state) {
@@ -657,6 +686,8 @@ function handleEnemyCellClick(index) {
 function firePlayerShot(index) {
   const result = playerFire(game, index);
   if (!result.ok) return;
+  peekOwn = false;
+  applyBoardFocus();
   applyShotVisuals(els.enemyBoard, result, 'ai');
   sfx.play(result.result === 'miss' ? 'miss' : 'hit');
   showResultBanner(result.result, index, 'player');
@@ -761,8 +792,9 @@ function endGame() {
   els.gameoverModal.hidden = false;
   document.getElementById('btn-surrender').hidden = true;
   document.getElementById('btn-rematch-top').hidden = true;
-  els.enemyCover.hidden = true;
-  els.playerCover.hidden = true;
+  peekOwn = false;
+  boardFocus = 'both';
+  applyBoardFocus();
 
   setMood(win ? 'lose' : 'win'); // отношение к исходу от лица соперника
   void sayEvent(win ? 'lose' : 'win', battleContext());
@@ -778,6 +810,12 @@ els.btnSurrender.onclick = () => {
 };
 
 els.btnRematchTop.onclick = startNewGame;
+els.btnPeek.onclick = () => {
+  if (!game || game.phase !== 'battle' || game.turn !== 'player') return;
+  peekOwn = !peekOwn;
+  applyBoardFocus();
+  sfx.play('click');
+};
 els.btnRematchModal.onclick = () => {
   els.gameoverModal.hidden = true;
   startNewGame();
@@ -1180,6 +1218,8 @@ function startNewGame() {
   lastChatSpeak = null;
   setupSelectedSize = null;
   setupHoverIndex = null;
+  peekOwn = false;
+  boardFocus = 'enemy';
   gameStartTime = Date.now();
 
   document.getElementById('phase-draw').hidden = false;
@@ -1192,6 +1232,7 @@ function startNewGame() {
   els.resultBanner.classList.remove('is-visible');
   els.chatLog.innerHTML = '';
   chatHistory = [];
+  applyBoardFocus();
   document.getElementById('tab-btn-play').click();
   setupRiddle();
 }
