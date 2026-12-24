@@ -1234,6 +1234,47 @@ async function initVoice() {
   }
 }
 
+function initPwa() {
+  if ('serviceWorker' in navigator) {
+    const register = () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    };
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
+  }
+
+  const button = document.getElementById('install-btn');
+  if (!button) return;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) return;
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    button.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    button.hidden = true;
+    showToast('Приложение установлено', 'success', 2500);
+  });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) button.hidden = false;
+
+  button.onclick = async () => {
+    if (!deferredPrompt) {
+      showToast('Установка: в меню браузера выбери «Установить приложение» (на iPhone: «Поделиться» → «На экран „Домой“»).', 'info', 6000);
+      return;
+    }
+    const prompt = deferredPrompt;
+    deferredPrompt = null;
+    button.hidden = true;
+    await prompt.prompt();
+    const choice = await prompt.userChoice;
+    if (choice?.outcome !== 'accepted') button.hidden = false;
+  };
+}
+
 (async () => {
   persona = getPersona(settings.personaId);
   applyPersonaUI();
@@ -1243,5 +1284,6 @@ async function initVoice() {
   setSoundIcon(settings.voiceEnabled);
   els.statsNewGame.onclick = startNewGame;
   initTabs();
+  initPwa();
   if (!game) startNewGame();
 })();

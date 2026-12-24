@@ -123,6 +123,8 @@ a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px
 .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--panel-border); background: #0b1830; color: var(--text); cursor: pointer; display: grid; place-items: center; transition: var(--transition); }
 .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn:hover { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.08); }
+.install-btn[hidden] { display: none; }
+.install-btn { color: var(--accent); }
 .icon-btn[aria-pressed="true"] .icon-on { display: block; }
 .icon-btn[aria-pressed="true"] .icon-off { display: none; }
 .icon-btn[aria-pressed="false"] .icon-off { display: block; }
