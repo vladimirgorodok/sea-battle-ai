@@ -20,6 +20,42 @@ export function getBrowserVoices() {
   }
 }
 
+export function waitForVoices(timeoutMs = 1200) {
+  const existing = getBrowserVoices();
+  if (existing.length) return Promise.resolve(existing);
+  if (typeof window === 'undefined' || !window.speechSynthesis) return Promise.resolve(existing);
+  return new Promise((resolve) => {
+    const synth = window.speechSynthesis;
+    let done = false;
+    let timer = null;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      try {
+        synth.removeEventListener?.('voiceschanged', onChange);
+      } catch {
+        // ignore
+      }
+      resolve(getBrowserVoices());
+    };
+    const onChange = () => {
+      if (getBrowserVoices().length) finish();
+    };
+    try {
+      synth.addEventListener?.('voiceschanged', onChange);
+    } catch {
+      finish();
+      return;
+    }
+    if (getBrowserVoices().length) {
+      finish();
+      return;
+    }
+    timer = setTimeout(finish, timeoutMs);
+  });
+}
+
 export function russianVoices(voices = getBrowserVoices()) {
   return voices.filter((voice) => /^ru([-_]|$)/i.test(voice.lang || ''));
 }
@@ -53,6 +89,10 @@ export class VoiceEngine {
     this.currentAudio = null;
     this.currentUrl = null;
     this.epoch = 0;
+    this.primed = false;
+    this.noticed = new Set();
+    this.voiceWaitMs = 1200;
+    this.startTimeoutMs = 4000;
     this.sileroWarnedFor = '';
     this.voices = getBrowserVoices();
     if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -74,11 +114,44 @@ export class VoiceEngine {
     return pickBrowserVoice(persona, settings.tts?.voiceURI, this.voices);
   }
 
+  notifyOnce(key, message) {
+    if (this.noticed.has(key)) return;
+    this.noticed.add(key);
+    this.onNotice(message);
+  }
+
+  reportSynthesisError(code) {
+    if (code === 'not-allowed') {
+      this.notifyOnce('tts-not-allowed', 'Браузер не разрешил озвучку. Коснись экрана и нажми ещё раз.');
+    } else if (code === 'language-unavailable' || code === 'voice-unavailable') {
+      this.notifyOnce('tts-language', 'На устройстве нет русского голоса для озвучки. Установи русский язык в настройках синтеза речи (TTS).');
+    } else if (code === 'synthesis-unavailable' || code === 'synthesis-failed') {
+      this.notifyOnce('tts-unavailable', 'Синтез речи на устройстве недоступен. Включи или установи TTS-движок с русским голосом в настройках Android.');
+    }
+  }
+
+  // Тихий «прогрев» синтеза на первом касании: некоторые мобильные браузеры
+  // не дают говорить до первого жеста пользователя.
+  prime() {
+    if (this.primed) return;
+    this.primed = true;
+    const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+    try {
+      const utterance = new SpeechSynthesisUtterance(' ');
+      utterance.volume = 0;
+      utterance.lang = 'ru-RU';
+      synth.speak(utterance);
+    } catch {
+      // ignore
+    }
+  }
+
   speak(text, persona, { force = false } = {}) {
     const clean = cleanForSpeech(text);
     const settings = this.getSettings();
-    if (!clean) return Promise.resolve();
-    if (!settings.voiceEnabled && !force) return wait(350);
+    if (!clean) return Promise.resolve({ ok: false, reason: 'empty' });
+    if (!settings.voiceEnabled && !force) return wait(350).then(() => ({ ok: false, reason: 'disabled' }));
     return new Promise((resolve) => {
       this.queue.push({ text: clean, persona, force, resolve });
       this.pump();
@@ -92,10 +165,13 @@ export class VoiceEngine {
       const item = this.queue.shift();
       const epoch = this.epoch;
       this.onStateChange(true);
+      let result = { ok: false, reason: 'cancelled' };
       try {
-        await this.speakOne(item.text, item.persona, item.force, epoch);
+        result = await this.speakOne(item.text, item.persona, item.force, epoch);
+      } catch {
+        result = { ok: false, reason: 'error' };
       } finally {
-        item.resolve();
+        item.resolve(result || { ok: false, reason: 'error' });
       }
     }
     this.pumping = false;
@@ -104,15 +180,16 @@ export class VoiceEngine {
   }
 
   async speakOne(text, persona, force, epoch) {
-    if (epoch !== this.epoch) return;
+    if (epoch !== this.epoch) return { ok: false, reason: 'cancelled' };
     const settings = this.getSettings();
     const tts = settings.tts || {};
     if (tts.provider === 'silero' && tts.sileroUrl) {
       try {
-        await this.speakSilero(text, persona, epoch);
-        return;
+        return await this.speakSilero(text, persona, epoch);
       } catch (error) {
-        if (error?.name === 'CancelledError' || epoch !== this.epoch) return;
+        if (error?.name === 'CancelledError' || epoch !== this.epoch) {
+          return { ok: false, reason: 'cancelled' };
+        }
         const url = tts.sileroUrl;
         if (this.sileroWarnedFor !== url) {
           this.sileroWarnedFor = url;
@@ -120,8 +197,8 @@ export class VoiceEngine {
         }
       }
     }
-    if (epoch !== this.epoch) return;
-    await this.speakBrowser(text, persona, force, epoch);
+    if (epoch !== this.epoch) return { ok: false, reason: 'cancelled' };
+    return this.speakBrowser(text, persona, force, epoch);
   }
 
   async speakSilero(text, persona, epoch) {
@@ -193,6 +270,7 @@ export class VoiceEngine {
           reject(error);
         });
       });
+      return { ok: true, source: 'silero' };
     } catch (error) {
       finish();
       if (cancelled || epoch !== this.epoch) {
@@ -203,47 +281,99 @@ export class VoiceEngine {
   }
 
   async speakBrowser(text, persona, force, epoch) {
-    if (epoch !== this.epoch) return;
+    if (epoch !== this.epoch) return { ok: false, reason: 'cancelled' };
     const settings = this.getSettings();
     const tts = settings.tts || {};
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
       await wait(350);
-      return;
+      return { ok: false, reason: 'unsupported' };
     }
-    const utterance = new SpeechSynthesisUtterance(text);
+    let voices = getBrowserVoices();
+    if (!voices.length) {
+      voices = await waitForVoices(this.voiceWaitMs);
+      if (voices.length) {
+        this.voices = voices;
+        this.voiceWaitMs = 1200;
+      } else {
+        // Повторно не ждём долго: если TTS-голосов в системе нет, следующий
+        // запуск всё равно не сработает.
+        this.voiceWaitMs = 200;
+      }
+    }
+    if (epoch !== this.epoch) return { ok: false, reason: 'cancelled' };
+    const ru = russianVoices(voices);
+    if (voices.length && !ru.length) {
+      this.notifyOnce('no-ru-voice', 'В системе не найден русский голос — озвучка может молчать. Установи русский голос в настройках синтеза речи (TTS).');
+    }
     const voice = this.voiceFor(persona);
+    const info = { voiceName: voice?.name || null, voices: voices.length, russianVoices: ru.length };
+    const utterance = new SpeechSynthesisUtterance(text);
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang || 'ru-RU';
     utterance.rate = clamp((persona?.voice?.rate ?? 1) * Number(tts.rate ?? 1), 0.6, 1.6);
     utterance.pitch = clamp((persona?.voice?.pitch ?? 1) * Number(tts.pitchScale ?? 1), 0.3, 2);
     utterance.volume = clamp(Number(tts.volume ?? 1), 0, 1);
-    await new Promise((resolve) => {
+    const estimatedMs = clamp((text.length / 11) * 1000 + 4500, 8000, 30000);
+    return new Promise((resolve) => {
       let done = false;
-      const estimatedMs = clamp((text.length / 11) * 1000 + 4500, 8000, 30000);
-      const finish = () => {
+      let started = false;
+      let startTimer = null;
+      let endTimer = null;
+      const finish = (result) => {
         if (done) return;
         done = true;
-        clearTimeout(watchdog);
-        if (this.currentFinish === finish) this.currentFinish = null;
-        resolve();
+        clearTimeout(startTimer);
+        clearTimeout(endTimer);
+        if (this.currentFinish === abort) this.currentFinish = null;
+        resolve(result || { ok: true, ...info });
       };
-      const watchdog = setTimeout(() => {
+      const abort = () => finish({ ok: false, reason: 'cancelled', ...info });
+      this.currentFinish = abort;
+      // Если синтез так и не начал говорить (нет TTS-движка или русского голоса),
+      // не ждём длинный watchdog, а честно сообщаем об этом.
+      startTimer = setTimeout(() => {
+        if (started || done) return;
+        finish({ ok: false, reason: 'no-start', ...info });
+        this.startTimeoutMs = 900;
+        this.notifyOnce('tts-no-start', 'Озвучка не запустилась: проверь, что на устройстве есть TTS-движок с русским голосом и включена громкость медиа.');
         try {
           synth.cancel();
         } catch {
           // ignore
         }
-        finish();
-      }, estimatedMs);
-      this.currentFinish = finish;
-      utterance.onend = finish;
-      utterance.onerror = finish;
+      }, this.startTimeoutMs);
+      utterance.onstart = () => {
+        started = true;
+        this.startTimeoutMs = 4000;
+        clearTimeout(startTimer);
+        if (done) return;
+        endTimer = setTimeout(() => {
+          finish({ ok: true, ...info, reason: 'timeout' });
+          try {
+            synth.cancel();
+          } catch {
+            // ignore
+          }
+        }, estimatedMs);
+      };
+      utterance.onend = () => finish({ ok: true, ...info });
+      utterance.onerror = (event) => {
+        const reason = event?.error || 'error';
+        if (reason !== 'aborted' && reason !== 'interrupted' && reason !== 'canceled') {
+          if (reason === 'synthesis-unavailable' || reason === 'synthesis-failed') {
+            this.startTimeoutMs = 900;
+            this.voiceWaitMs = 200;
+          }
+          this.reportSynthesisError(reason);
+        }
+        finish({ ok: false, reason, ...info });
+      };
       try {
         if (synth.paused) synth.resume();
         synth.speak(utterance);
       } catch {
-        finish();
+        finish({ ok: false, reason: 'exception', ...info });
       }
     });
   }

@@ -163,6 +163,23 @@ function updateTtsVoiceList() {
   }
   select.value = current;
   if (!select.value) select.value = '';
+  const diag = document.getElementById('tts-diagnostics');
+  if (diag) {
+    const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+    if (!supported) {
+      diag.textContent = 'Этот браузер не поддерживает синтез речи — озвучка недоступна.';
+      diag.dataset.tone = 'error';
+    } else if (!voices.length) {
+      diag.textContent = 'Система пока не сообщила ни одного голоса. Нажми «Проверить голос»: если тишина — включи TTS и русский голос в настройках устройства.';
+      diag.dataset.tone = 'warning';
+    } else if (!ru.length) {
+      diag.textContent = `В системе ${voices.length} голос(ов), но русского нет — озвучка будет молчать. Установи русский голос в настройках синтеза речи (TTS) устройства.`;
+      diag.dataset.tone = 'warning';
+    } else {
+      diag.textContent = `Доступно русских голосов: ${ru.length} из ${voices.length}.`;
+      diag.dataset.tone = 'ok';
+    }
+  }
 }
 
 function showToast(message, tone = 'info', ms = 4000) {
@@ -956,15 +973,31 @@ function bindSettings() {
     status.textContent = 'Говорит…';
     status.dataset.tone = 'info';
     try {
-      await engine.speak('Привет! Это проверка твоего голоса.', persona, { force: true });
-      status.textContent = 'Голос работает.';
-      status.dataset.tone = 'success';
+      const result = await engine.speak('Привет! Это проверка твоего голоса.', persona, { force: true });
+      if (result?.ok) {
+        const source = result.source === 'silero' ? 'Silero' : (result.voiceName ? `голос: ${result.voiceName}` : 'системный голос');
+        status.textContent = `Голос работает (${source}).`;
+        status.dataset.tone = 'success';
+      } else {
+        const reasons = {
+          unsupported: 'Браузер не поддерживает синтез речи.',
+          disabled: 'Озвучка выключена в настройках.',
+          'no-start': `Озвучка не началась. Голосов в системе: ${result?.voices ?? 0}, русских: ${result?.russianVoices ?? 0}. Установи TTS-движок с русским голосом.`,
+          'language-unavailable': 'В системе нет русского голоса — установи русский язык в настройках TTS.',
+          'voice-unavailable': 'Выбранный голос недоступен — выбери «Авто» или установи русский голос.',
+          'synthesis-unavailable': 'Синтез речи на устройстве недоступен — установи или включи TTS.',
+          'synthesis-failed': 'Синтез речи завершился ошибкой — проверь TTS и громкость медиа.',
+          'not-allowed': 'Браузер не разрешил озвучку — коснись экрана и попробуй ещё раз.',
+        };
+        status.textContent = reasons[result?.reason] || `Не удалось озвучить (${result?.reason || 'ошибка'}).`;
+        status.dataset.tone = 'error';
+      }
     } catch (error) {
       status.textContent = 'Не удалось озвучить: ' + error.message;
       status.dataset.tone = 'error';
     } finally {
       btn.disabled = false;
-      setTimeout(() => { status.textContent = ''; }, 2500);
+      setTimeout(() => { status.textContent = ''; }, 6000);
     }
   };
 
@@ -1225,6 +1258,9 @@ async function initVoice() {
   updateTtsVoiceList();
   if (typeof window !== 'undefined' && window.speechSynthesis) {
     window.speechSynthesis.addEventListener('voiceschanged', updateTtsVoiceList);
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointerdown', () => engine.prime(), { once: true, capture: true, passive: true });
   }
   if (!speech.supported) {
     for (const id of ['riddle-mic', 'chat-mic']) {

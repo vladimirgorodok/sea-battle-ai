@@ -1,4 +1,4 @@
-const CACHE = 'seabattle-static-v1';
+const CACHE = 'seabattle-static-v2';
 const PRECACHE = [
   './',
   './index.html',
