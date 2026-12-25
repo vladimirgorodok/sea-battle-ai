@@ -1,4 +1,4 @@
-const CACHE = 'seabattle-static-v6';
+const CACHE = 'seabattle-static-v7';
 const PRECACHE = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const PRECACHE = [
   './manifest.webmanifest',
   './src/main.js',
   './src/game.js',
+  './src/hints.js',
   './src/ai.js',
   './src/commands.js',
   './src/riddles.js',

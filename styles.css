@@ -174,10 +174,11 @@ a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px
 .field-range .field-label { width: auto; margin: 0; }
 
 .switch-row { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.switch-row > span { flex: 1; min-width: 0; }
 .switch-row:last-child { border-bottom: none; }
 .switch-row strong { font-size: .94rem; color: var(--text); }
 .switch-row small { color: var(--text-dim); font-size: .84rem; line-height: 1.35; }
-.switch { position: relative; width: 44px; height: 24px; -webkit-appearance: none; appearance: none; background: #162b4e; border-radius: 12px; outline: none; transition: var(--transition); }
+.switch { flex-shrink: 0; position: relative; width: 44px; height: 24px; -webkit-appearance: none; appearance: none; background: #162b4e; border-radius: 12px; outline: none; transition: var(--transition); }
 .switch:checked { background: var(--accent); }
 .switch::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: var(--transition); }
 .switch:checked::before { transform: translateX(20px); }
@@ -257,7 +258,7 @@ kbd { font-family: var(--font-mono); font-size: .75rem; background: #162b4e; bor
 }
 .board button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; z-index: 2; }
 .board button:hover { background: var(--cell-hover); border-color: var(--accent); }
-.board-enemy button:not(.is-miss):not(.is-hit):not(.is-sunk):hover { border-color: rgba(73,230,255,.35); }
+.board-enemy button:not(.is-miss):not(.is-hit):not(.is-sunk):not(.is-no-target):hover { border-color: rgba(73,230,255,.35); }
 .board-player button { position: relative; }
 .board-player button::after {
   content: attr(data-name); position: absolute; inset: 0; pointer-events: none; font-size: .62rem; font-weight: 800; color: rgba(255,255,255,.75); opacity: 0; transition: var(--transition);
@@ -277,6 +278,11 @@ kbd { font-family: var(--font-mono); font-size: .75rem; background: #162b4e; bor
 .board-player button.is-sunk { background: #101b2a; border-color: #5c3a3a; color: #e88; position: relative; }
 .board-player button.is-sunk::after { content: "☠"; font-size: .75rem; line-height: 1; opacity: .85; }
 .board-enemy button.is-hit { background: #ff4d6d; border-color: #ff4d6d; color: #fff; box-shadow: 0 0 14px rgba(255,77,109,.45); }
+.board-enemy button.is-no-target {
+  background: repeating-linear-gradient(135deg, rgba(110,143,189,.10) 0 3px, rgba(11,26,49,.9) 3px 7px);
+  border-color: #1c3152; cursor: default;
+}
+.board-enemy button.is-no-target:hover { background: repeating-linear-gradient(135deg, rgba(110,143,189,.10) 0 3px, rgba(11,26,49,.9) 3px 7px); border-color: #1c3152; }
 .board-enemy button.is-sunk { background: #7a1f2b; border-color: #9f3a47; color: #ffc6ca; position: relative; }
 .board-enemy button.is-sunk::after { content: "☠"; font-size: .75rem; line-height: 1; opacity: .9; }
 

@@ -18,6 +18,7 @@ import {
   cleanForSpeech, recognitionErrorMessage,
 } from './voice.js';
 import { Sfx } from './sfx.js';
+import { computeHints } from './hints.js';
 import { loadSettings, saveSettings, loadProfile, saveProfile } from './storage.js';
 import { emptyProfile, applyGameResult, summarizeProfile, percent } from './stats.js';
 
@@ -39,6 +40,8 @@ let boardFocus = 'enemy';
 let chatPreviewText = '';
 let shotBusy = false;
 let heldFocus = null;
+let autoMic = false;
+let autoMicBlocked = false;
 const SHOT_HOLD_MS = 850;
 
 const els = {
@@ -410,6 +413,17 @@ function renderBoards() {
   if (!game) return;
   renderGrid(els.enemyBoard, game.ai.board, game.ai.ships, false);
   renderGrid(els.playerBoard, game.player.board, game.player.ships, true);
+  applyHintMarks();
+}
+
+function applyHintMarks() {
+  if (!els.enemyBoard) return;
+  const hints = settings.hintsEnabled && game && game.phase === 'battle'
+    ? computeHints(game.ai.board)
+    : new Set();
+  els.enemyBoard.querySelectorAll('button[data-cell]').forEach((cell) => {
+    cell.classList.toggle('is-no-target', hints.has(Number(cell.dataset.cell)));
+  });
 }
 
 function renderGrid(boardEl, board, ships, own) {
@@ -716,13 +730,20 @@ function handleEnemyCellClick(index) {
 async function firePlayerShot(index) {
   if (shotBusy) return;
   const g = game;
+  if (els.enemyBoard.querySelector(`button[data-cell="${index}"]`)?.classList.contains('is-no-target')) {
+    showToast('Сюда стрелять не нужно — клетка точно пустая.', 'info', 2000);
+    return;
+  }
   const result = playerFire(game, index);
   if (!result.ok) return;
+  if (speech?.listening) speech.stop();
+  autoMic = false;
   shotBusy = true;
   heldFocus = 'enemy';
   peekOwn = false;
   applyBoardFocus();
   applyShotVisuals(els.enemyBoard, result, 'ai');
+  applyHintMarks();
   sfx.play(result.result === 'miss' ? 'miss' : result.result === 'sunk' ? 'sunk' : 'hit');
   showResultBanner(result.result, index, 'player');
   void sayEvent(result.result === 'miss' ? 'playerMiss' : result.result === 'hit' ? 'playerHit' : 'playerSunk', battleContext({ cell: cellName(index), ship: result.ship?.size }));
@@ -795,6 +816,7 @@ async function triggerAiShot() {
   if (g.phase === 'over') { endGame(); return; }
   if (game.turn === 'player') {
     setStatus('player', 'Твой ход — выбирай клетку на поле соперника.');
+    autoStartMic();
   } else {
     applyBoardFocus();
     await triggerAiShotAfter(550);
@@ -845,6 +867,7 @@ function endGame() {
   peekOwn = false;
   boardFocus = 'both';
   applyBoardFocus();
+  applyHintMarks();
 
   setMood(win ? 'lose' : 'win'); // отношение к исходу от лица соперника
   void sayEvent(win ? 'lose' : 'win', battleContext());
@@ -901,6 +924,14 @@ async function handleSpeechResult(text) {
   await sendChatMessage(text);
 }
 
+function autoStartMic() {
+  if (autoMicBlocked || !speech || !speech.supported || speech.listening) return;
+  if (shotBusy || !game || game.phase !== 'battle' || game.turn !== 'player') return;
+  autoMic = true;
+  setActiveComposer('battle');
+  if (!speech.start()) autoMic = false;
+}
+
 function setActiveComposer(composer) {
   activeComposer = composer;
   els.chatInput.placeholder = composer === 'chat' ? 'Скажи координату или просто поболтай…' : 'Скажи координату или просто поболтай…';
@@ -919,14 +950,18 @@ els.soundToggle.onclick = () => {
 };
 
 els.chatMic.onclick = () => {
+  autoMic = false;
   setActiveComposer('chat');
   speech.toggle();
 };
 els.battleMic.onclick = () => {
+  autoMic = false;
+  autoMicBlocked = false;
   setActiveComposer('battle');
   speech.toggle();
 };
 els.riddleMic.onclick = () => {
+  autoMic = false;
   setActiveComposer('riddle');
   speech.toggle();
 };
@@ -987,6 +1022,7 @@ function readSettingsForm() {
     voiceEnabled: document.getElementById('voice-enabled').checked,
     sfxEnabled: document.getElementById('sfx-enabled').checked,
     animations: document.getElementById('animations-enabled').checked,
+    hintsEnabled: document.getElementById('hints-enabled').checked,
     llm: {
       enabled: document.getElementById('llm-enabled').checked,
       baseUrl,
@@ -1017,6 +1053,7 @@ function applySettings() {
   setSoundIcon(settings.voiceEnabled);
   updateTtsVoiceList();
   setAiChip();
+  applyHintMarks();
   if (changedName || changedPersona) {
     void engine.speak(pickPhrase(persona, 'chatGreeting', battleContext()), persona);
   }
@@ -1132,6 +1169,7 @@ function initSettingsForm() {
   setSettingInput('voice-enabled', settings.voiceEnabled);
   setSettingInput('sfx-enabled', settings.sfxEnabled);
   setSettingInput('animations-enabled', settings.animations);
+  setSettingInput('hints-enabled', settings.hintsEnabled);
   setSettingInput('llm-enabled', settings.llm.enabled);
   document.getElementById('llm-base-url').value = settings.llm.baseUrl;
   document.getElementById('llm-model').value = settings.llm.model;
@@ -1353,8 +1391,14 @@ async function initVoice() {
     onStateChange: (listening) => {
       setListening(listening);
       if (listening) engine.cancel();
+      else autoMic = false;
     },
-    onError: (code) => showToast(recognitionErrorMessage(code), 'error', 5000),
+    onError: (code) => {
+      const silent = autoMic && (code === 'no-speech' || code === 'aborted');
+      if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'start-failed') autoMicBlocked = true;
+      autoMic = false;
+      if (!silent) showToast(recognitionErrorMessage(code), 'error', 5000);
+    },
   });
   engine = new VoiceEngine({
     getSettings: () => settings,
