@@ -221,7 +221,7 @@
             <span class="turn-radar" aria-hidden="true"></span>
             <div>
               <strong id="turn-title">Твой ход</strong>
-              <span id="turn-subtitle">Выбери клетку на поле соперника или скажи «Бэ пять»</span>
+              <span class="turn-subtitle" id="turn-subtitle">Выбери клетку на поле соперника или скажи «Бэ пять»</span>
             </div>
           </div>
           <div class="battle-actions">
@@ -413,8 +413,11 @@
               </select>
               <small class="field-hint">Список зависит от системы. На Windows и macOS русские голоса обычно уже установлены; в Chrome и Edge выбор шире.</small>
               <small class="field-hint" id="tts-diagnostics" role="status" aria-live="polite"></small>
-              <small class="field-hint tts-links">Нет русского голоса? Поставь TTS-движок с русским языком: <a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer">Речевые сервисы Google</a>, <a href="https://github.com/RHVoice/RHVoice/releases" target="_blank" rel="noopener noreferrer">RHVoice</a> или <a href="https://github.com/espeak-ng/espeak-ng/releases" target="_blank" rel="noopener noreferrer">eSpeak NG</a> — и выбери движок в настройках Android: <em>Языки и ввод → Синтез речи</em>.</small>
             </label>
+            <details class="field-hint tts-links">
+              <summary>Нет русского голоса? Как добавить</summary>
+              <p>Поставь TTS-движок с русским языком: <a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer">Речевые сервисы Google</a>, <a href="https://github.com/RHVoice/RHVoice/releases" target="_blank" rel="noopener noreferrer">RHVoice</a> или <a href="https://github.com/espeak-ng/espeak-ng/releases" target="_blank" rel="noopener noreferrer">eSpeak NG</a> — и выбери движок в настройках Android: <em>Языки и ввод → Синтез речи</em>.</p>
+            </details>
             <div class="range-grid">
               <label class="field">
                 <span class="field-label">Скорость <output id="tts-rate-value">1.00×</output></span>
@@ -490,10 +493,11 @@
             </label>
           </div>
 
-          <div class="llm-notes">
+          <details class="llm-notes">
+            <summary>Как подключить OpenRouter или Ollama</summary>
             <p><strong>OpenRouter:</strong> получи ключ на <code>openrouter.ai/keys</code> и вставь его выше. Модель Venice Uncensored от Dolphin отвечает без морализаторства.</p>
             <p><strong>Ollama локально:</strong> запусти <code>OLLAMA_ORIGINS=* ollama serve</code>, затем <code>ollama pull dolphin3:8b</code>. Ключ не нужен, данные не покидают машину.</p>
-          </div>
+          </details>
 
           <div class="settings-actions">
             <button class="btn btn-secondary" id="llm-test" type="button">Проверить подключение</button>

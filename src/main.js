@@ -380,7 +380,7 @@ function applyBoardFocus() {
   if (els.btnPeek) {
     const canPeek = inBattle && playerTurn;
     els.btnPeek.hidden = !canPeek;
-    els.btnPeek.textContent = peekOwn ? 'К полю соперника' : 'Показать своё поле';
+    els.btnPeek.textContent = peekOwn ? 'К полю соперника' : 'Своё поле';
     els.btnPeek.setAttribute('aria-pressed', String(canPeek && peekOwn));
   }
 }
@@ -518,7 +518,13 @@ async function selectRiddleOption(index) {
   sfx.play(correct ? 'win' : 'lose');
 }
 
+function setPlayPhase(phase) {
+  const panel = document.getElementById('tab-play');
+  if (panel) panel.dataset.phase = phase;
+}
+
 els.riddleContinue.onclick = async () => {
+  setPlayPhase('setup');
   document.getElementById('phase-draw').hidden = true;
   document.getElementById('phase-setup').hidden = false;
   renderSetup();
@@ -713,6 +719,7 @@ async function startBattleFromSetup() {
 // ---------- бой ----------
 
 function showBattle() {
+  setPlayPhase('battle');
   document.getElementById('phase-setup').hidden = true;
   document.getElementById('phase-battle').hidden = false;
   document.getElementById('btn-surrender').hidden = false;
@@ -1331,6 +1338,7 @@ function startNewGame() {
   boardFocus = 'enemy';
   gameStartTime = Date.now();
 
+  setPlayPhase('draw');
   document.getElementById('phase-draw').hidden = false;
   document.getElementById('phase-setup').hidden = true;
   document.getElementById('phase-battle').hidden = true;
