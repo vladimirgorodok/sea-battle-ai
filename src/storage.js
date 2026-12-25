@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS = {
   sfxEnabled: true,
   animations: true,
   hintsEnabled: true,
+  autoMic: true,
   llm: {
     enabled: true,
     baseUrl: 'https://openrouter.ai/api/v1',
@@ -77,6 +78,7 @@ export function mergeSettings(raw) {
     sfxEnabled: data.sfxEnabled !== false,
     animations: data.animations !== false,
     hintsEnabled: data.hintsEnabled !== false,
+    autoMic: data.autoMic !== false,
     llm: {
       enabled: llm.enabled !== false,
       baseUrl: stringOr(llm.baseUrl, DEFAULT_SETTINGS.llm.baseUrl).trim(),

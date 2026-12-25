@@ -21,6 +21,7 @@ test('mergeSettings подставляет дефолты и защищает о
   assert.equal(s.playerName, 'Капитан');
   assert.equal(s.voiceEnabled, true);
   assert.equal(s.hintsEnabled, true);
+  assert.equal(s.autoMic, true);
   assert.equal(s.llm.baseUrl, DEFAULT_SETTINGS.llm.baseUrl);
   assert.equal(s.tts.provider, 'browser');
 

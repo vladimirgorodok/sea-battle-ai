@@ -239,9 +239,15 @@
                   <span class="kicker">Поле соперника</span>
                   <h3 id="enemy-board-title">Флот Ники</h3>
                 </div>
-                <button class="mic-btn battle-mic" id="battle-mic" type="button" aria-label="Сказать голосом: координата выстрела или фраза сопернику" title="Сказать голосом: «Бэ пять» или фразу сопернику">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
-                </button>
+                <div class="mic-cell">
+                  <button class="mic-btn battle-mic" id="battle-mic" type="button" aria-label="Сказать голосом: координата выстрела или фраза сопернику" title="Сказать голосом: «Бэ пять» или фразу сопернику">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
+                  </button>
+                  <label class="auto-mic" title="Включать микрофон автоматически после хода соперника">
+                    <input type="checkbox" id="auto-mic">
+                    <span>авто</span>
+                  </label>
+                </div>
                 <span class="board-badge" id="enemy-badge">Твой ход</span>
               </header>
               <div class="board-wrap" id="enemy-board-wrap">

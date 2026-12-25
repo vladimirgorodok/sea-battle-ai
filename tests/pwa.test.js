@@ -36,6 +36,7 @@ test('index.html подключает манифест и apple-touch-icon', () 
   assert.match(html, /id="install-btn"/);
   assert.match(html, /id="btn-peek"/);
   assert.match(html, /id="battle-mic"/);
+  assert.match(html, /id="auto-mic"/);
   assert.match(html, /id="chat-toggle"/);
   assert.match(html, /id="chat-panel"/);
   assert.match(html, /id="ai-chip"/);

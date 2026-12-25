@@ -430,6 +430,9 @@ kbd { font-family: var(--font-mono); font-size: .75rem; background: #162b4e; bor
 .board-head .kicker { font-size: .7rem; }
 .board-head h3 { margin: 0; font-family: var(--font-display); font-size: 1rem; color: #fff; }
 .board-title { flex: 1; min-width: 0; }
+.mic-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+.auto-mic { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; color: var(--text-dim); font-size: .64rem; line-height: 1; user-select: none; }
+.auto-mic input { width: 13px; height: 13px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .battle-mic { width: 60px; height: 60px; flex-shrink: 0; border-width: 2px; background: linear-gradient(145deg, #12345c, #0a1c36); color: var(--accent); box-shadow: 0 0 0 4px rgba(73, 230, 255, .09), 0 8px 18px rgba(0, 0, 0, .35); }
 .battle-mic svg { width: 30px; height: 30px; stroke-width: 1.8; }
 .battle-mic:hover { background: linear-gradient(145deg, #17477a, #0c2444); }

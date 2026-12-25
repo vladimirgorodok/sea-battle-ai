@@ -123,6 +123,7 @@ const els = {
   chatSuggestions: document.getElementById('chat-suggestions'),
   chatMic: document.getElementById('chat-mic'),
   battleMic: document.getElementById('battle-mic'),
+  autoMic: document.getElementById('auto-mic'),
   chatPanel: document.getElementById('chat-panel'),
   chatBody: document.getElementById('chat-body'),
   chatToggle: document.getElementById('chat-toggle'),
@@ -925,7 +926,7 @@ async function handleSpeechResult(text) {
 }
 
 function autoStartMic() {
-  if (autoMicBlocked || !speech || !speech.supported || speech.listening) return;
+  if (!settings.autoMic || autoMicBlocked || !speech || !speech.supported || speech.listening) return;
   if (shotBusy || !game || game.phase !== 'battle' || game.turn !== 'player') return;
   autoMic = true;
   setActiveComposer('battle');
@@ -1042,7 +1043,7 @@ function readSettingsForm() {
 }
 
 function applySettings() {
-  const next = readSettingsForm();
+  const next = { ...readSettingsForm(), autoMic: settings.autoMic };
   const changedPersona = next.personaId !== settings.personaId;
   const changedName = next.playerName !== settings.playerName;
   settings = next;
@@ -1171,6 +1172,16 @@ function initSettingsForm() {
   setSettingInput('animations-enabled', settings.animations);
   setSettingInput('hints-enabled', settings.hintsEnabled);
   setSettingInput('llm-enabled', settings.llm.enabled);
+  if (els.autoMic) {
+    els.autoMic.checked = settings.autoMic;
+    els.autoMic.onchange = () => {
+      settings = { ...settings, autoMic: els.autoMic.checked };
+      saveSettings(settings, localStorage);
+      autoMicBlocked = false;
+      if (!settings.autoMic && autoMic && speech?.listening) speech.stop();
+      showToast(settings.autoMic ? 'Микрофон будет включаться сам после хода соперника' : 'Автовключение микрофона выключено', 'info', 2200);
+    };
+  }
   document.getElementById('llm-base-url').value = settings.llm.baseUrl;
   document.getElementById('llm-model').value = settings.llm.model;
   document.getElementById('llm-api-key').value = settings.llm.apiKey;
