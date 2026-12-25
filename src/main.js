@@ -36,6 +36,7 @@ let lastEventPhrase = {};
 let lastChatSpeak = null;
 let peekOwn = false;
 let boardFocus = 'enemy';
+let chatPreviewText = '';
 
 const els = {
   tabBtn: (id) => document.getElementById(`tab-btn-${id}`),
@@ -115,6 +116,12 @@ const els = {
   chatLog: document.getElementById('chat-log'),
   chatSuggestions: document.getElementById('chat-suggestions'),
   chatMic: document.getElementById('chat-mic'),
+  battleMic: document.getElementById('battle-mic'),
+  chatPanel: document.getElementById('chat-panel'),
+  chatBody: document.getElementById('chat-body'),
+  chatToggle: document.getElementById('chat-toggle'),
+  chatToggleLabel: document.getElementById('chat-toggle-label'),
+  chatPreview: document.getElementById('chat-preview'),
   chatForm: document.getElementById('chat-form'),
   chatInput: document.getElementById('chat-input'),
   statsContent: document.getElementById('stats-content'),
@@ -210,7 +217,7 @@ function setSpeaking(speaking) {
 }
 
 function setListening(listening) {
-  for (const id of ['riddle-mic', 'chat-mic']) {
+  for (const id of ['riddle-mic', 'chat-mic', 'battle-mic']) {
     const el = document.getElementById(id);
     if (el) el.classList.toggle('is-listening', listening);
   }
@@ -326,7 +333,26 @@ async function appendChatMessage(side, text, emotion = 'neutral', source = '') {
     </div>`;
   els.chatLog.appendChild(el);
   els.chatLog.scrollTop = els.chatLog.scrollHeight;
+  if (source !== 'thinking' && side !== 'system') {
+    chatPreviewText = `${side === 'player' ? 'Ты' : persona.name}: ${text}`;
+    if (els.chatPreview) {
+      els.chatPreview.textContent = chatPreviewText;
+      els.chatPreview.hidden = !els.chatPanel?.classList.contains('is-collapsed');
+    }
+  }
   return el;
+}
+
+function setChatExpanded(expanded) {
+  if (!els.chatPanel) return;
+  els.chatPanel.classList.toggle('is-collapsed', !expanded);
+  if (els.chatBody) els.chatBody.hidden = !expanded;
+  if (els.chatToggle) {
+    els.chatToggle.setAttribute('aria-expanded', String(expanded));
+    els.chatToggle.title = expanded ? 'Свернуть диалог' : 'Развернуть диалог';
+  }
+  if (els.chatToggleLabel) els.chatToggleLabel.textContent = expanded ? 'Свернуть' : 'Диалог';
+  if (els.chatPreview) els.chatPreview.hidden = expanded || !chatPreviewText;
 }
 
 function applyBoardFocus() {
@@ -871,9 +897,16 @@ els.chatMic.onclick = () => {
   setActiveComposer('chat');
   speech.toggle();
 };
+els.battleMic.onclick = () => {
+  setActiveComposer('battle');
+  speech.toggle();
+};
 els.riddleMic.onclick = () => {
   setActiveComposer('riddle');
   speech.toggle();
+};
+els.chatToggle.onclick = () => {
+  setChatExpanded(els.chatPanel.classList.contains('is-collapsed'));
 };
 
 els.chatForm.onsubmit = async (event) => {
@@ -1232,6 +1265,12 @@ function startNewGame() {
   els.resultBanner.classList.remove('is-visible');
   els.chatLog.innerHTML = '';
   chatHistory = [];
+  chatPreviewText = '';
+  if (els.chatPreview) {
+    els.chatPreview.textContent = '';
+    els.chatPreview.hidden = true;
+  }
+  setChatExpanded(false);
   applyBoardFocus();
   document.getElementById('tab-btn-play').click();
   setupRiddle();
@@ -1281,7 +1320,7 @@ async function initVoice() {
   speech = new SpeechInput({
     onResult: handleSpeechResult,
     onPartial: (text) => {
-      const input = activeComposer === 'chat' ? els.chatInput : els.riddleAnswer;
+      const input = activeComposer === 'chat' ? els.chatInput : activeComposer === 'riddle' ? els.riddleAnswer : null;
       if (input) input.value = text;
     },
     onStateChange: (listening) => {
@@ -1304,11 +1343,24 @@ async function initVoice() {
     window.addEventListener('pointerdown', () => engine.prime(), { once: true, capture: true, passive: true });
   }
   if (!speech.supported) {
-    for (const id of ['riddle-mic', 'chat-mic']) {
+    for (const id of ['riddle-mic', 'chat-mic', 'battle-mic']) {
       const el = document.getElementById(id);
       if (el) { el.disabled = true; el.title = 'Голосовой ввод недоступен в этом браузере'; }
     }
   }
+}
+
+function initStickyOffsets() {
+  const topbar = document.querySelector('.topbar');
+  if (!topbar) return;
+  const update = () => {
+    const height = Math.round(topbar.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--topbar-h', `${height}px`);
+  };
+  update();
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(update).observe(topbar);
+  window.addEventListener('resize', update);
+  window.addEventListener('orientationchange', update);
 }
 
 function initPwa() {
@@ -1359,6 +1411,8 @@ function initPwa() {
   initGameBoards();
   await initVoice();
   setSoundIcon(settings.voiceEnabled);
+  initStickyOffsets();
+  setChatExpanded(false);
   els.statsNewGame.onclick = startNewGame;
   initTabs();
   initPwa();

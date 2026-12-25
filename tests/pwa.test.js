@@ -35,6 +35,10 @@ test('index.html подключает манифест и apple-touch-icon', () 
   assert.match(html, /<link rel="apple-touch-icon" href="\.\/icons\/apple-touch-icon\.png">/);
   assert.match(html, /id="install-btn"/);
   assert.match(html, /id="btn-peek"/);
+  assert.match(html, /id="battle-mic"/);
+  assert.match(html, /id="chat-toggle"/);
+  assert.match(html, /id="chat-panel"/);
+  assert.match(html, /id="ai-chip"/);
   assert.match(html, /github\.com\/RHVoice\/RHVoice\/releases/);
   assert.match(html, /com\.google\.android\.tts/);
   assert.match(html, /apple-mobile-web-app-capable/);

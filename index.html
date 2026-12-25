@@ -253,11 +253,14 @@
         <div class="battle-layout">
           <div class="boards" id="boards">
             <article class="board-card panel" id="enemy-card" aria-labelledby="enemy-board-title">
-              <header class="board-head">
-                <div>
+              <header class="board-head board-head-enemy">
+                <div class="board-title">
                   <span class="kicker">Поле соперника</span>
                   <h3 id="enemy-board-title">Флот Ники</h3>
                 </div>
+                <button class="mic-btn battle-mic" id="battle-mic" type="button" aria-label="Сказать голосом: координата выстрела или фраза сопернику" title="Сказать голосом: «Бэ пять» или фразу сопернику">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
+                </button>
                 <span class="board-badge" id="enemy-badge">Твой ход</span>
               </header>
               <div class="board-wrap" id="enemy-board-wrap">
@@ -273,7 +276,7 @@
 
             <article class="board-card panel" id="player-card" aria-labelledby="player-board-title">
               <header class="board-head">
-                <div>
+                <div class="board-title">
                   <span class="kicker">Твоё поле</span>
                   <h3 id="player-board-title">Твоя гавань</h3>
                 </div>
@@ -291,7 +294,7 @@
             </article>
           </div>
 
-          <aside class="panel chat-panel" aria-label="Чат с соперником">
+          <aside class="panel chat-panel is-collapsed" id="chat-panel" aria-label="Чат с соперником">
             <header class="chat-head">
               <div class="chat-avatar" id="chat-avatar" aria-hidden="true"><span id="chat-initial">Н</span></div>
               <div class="chat-who">
@@ -299,30 +302,37 @@
                 <span id="chat-status">на связи</span>
               </div>
               <div class="chat-wave" id="chat-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-            </header>
-
-            <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Диалог с соперником"></div>
-
-            <div class="chat-suggestions" id="chat-suggestions" aria-label="Быстрые фразы">
-              <button class="chip-btn" type="button" data-suggestion="Как настроение?">Как настроение?</button>
-              <button class="chip-btn" type="button" data-suggestion="Ты боишься проиграть?">Ты боишься?</button>
-              <button class="chip-btn" type="button" data-suggestion="Похвали меня!">Похвали меня</button>
-              <button class="chip-btn" type="button" data-suggestion="Привет!">Привет!</button>
-            </div>
-
-            <div class="chat-composer">
-              <button class="mic-btn mic-btn-sm" id="chat-mic" type="button" aria-label="Сказать голосом" title="Сказать голосом">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
+              <button class="chat-toggle" id="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-body" title="Развернуть диалог">
+                <span id="chat-toggle-label">Диалог</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <form class="chat-form" id="chat-form" autocomplete="off">
-                <label class="sr-only" for="chat-input">Координата или сообщение сопернику</label>
-                <input class="input" id="chat-input" type="text" maxlength="300" placeholder="Скажи координату или просто поболтай…">
-                <button class="send-btn" type="submit" aria-label="Отправить">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </header>
+            <p class="chat-preview" id="chat-preview" hidden></p>
+            <div class="chat-body" id="chat-body" hidden>
+
+              <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Диалог с соперником"></div>
+
+              <div class="chat-suggestions" id="chat-suggestions" aria-label="Быстрые фразы">
+                <button class="chip-btn" type="button" data-suggestion="Как настроение?">Как настроение?</button>
+                <button class="chip-btn" type="button" data-suggestion="Ты боишься проиграть?">Ты боишься?</button>
+                <button class="chip-btn" type="button" data-suggestion="Похвали меня!">Похвали меня</button>
+                <button class="chip-btn" type="button" data-suggestion="Привет!">Привет!</button>
+              </div>
+
+              <div class="chat-composer">
+                <button class="mic-btn mic-btn-sm" id="chat-mic" type="button" aria-label="Сказать голосом" title="Сказать голосом">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8.5 21h7"/></svg>
                 </button>
-              </form>
+                <form class="chat-form" id="chat-form" autocomplete="off">
+                  <label class="sr-only" for="chat-input">Координата или сообщение сопернику</label>
+                  <input class="input" id="chat-input" type="text" maxlength="300" placeholder="Скажи координату или просто поболтай…">
+                  <button class="send-btn" type="submit" aria-label="Отправить">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  </button>
+                </form>
+              </div>
+              <p class="chat-hint" id="chat-hint">Голосом: «Бэ пять» — выстрел. Любая фраза — разговор.</p>
             </div>
-            <p class="chat-hint" id="chat-hint">Голосом: «Бэ пять» — выстрел. Любая фраза — разговор.</p>
           </aside>
         </div>
       </section>
