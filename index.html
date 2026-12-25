@@ -38,27 +38,6 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="brand" type="button" data-tab="play" aria-label="Морской бой с характером — вкладка «Игра»">
-        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-          <defs>
-            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#49e6ff"/>
-              <stop offset="1" stop-color="#ff5f9e"/>
-            </linearGradient>
-          </defs>
-          <rect x="1" y="1" width="46" height="46" rx="15" fill="#0a1c36" stroke="url(#brandGrad)" stroke-width="2"/>
-          <circle cx="24" cy="24" r="12" fill="none" stroke="#9fd8ff" stroke-opacity=".45" stroke-width="1.6"/>
-          <circle cx="24" cy="24" r="6.5" fill="none" stroke="#9fd8ff" stroke-opacity=".28" stroke-width="1.4"/>
-          <path d="M24 24 35 13" stroke="#ff7aa8" stroke-width="2.8" stroke-linecap="round"/>
-          <circle cx="24" cy="24" r="3.4" fill="#49e6ff"/>
-          <circle cx="16" cy="30" r="1.7" fill="#fff"/>
-        </svg>
-        <span class="brand-text">
-          <strong>МОРСКОЙ БОЙ</strong>
-          <small>с характером</small>
-        </span>
-      </button>
-
       <nav class="tabs" role="tablist" aria-label="Разделы игры">
         <button class="tab is-active" type="button" role="tab" id="tab-btn-play" data-tab="play" aria-selected="true" aria-controls="tab-play">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 12l5.5-5.5M12 4v2M4 12h2"/></svg>
@@ -223,14 +202,7 @@
 
       <!-- Бой -->
       <section id="phase-battle" class="phase" aria-label="Морской бой" hidden>
-        <div class="battle-topbar panel">
-          <div class="turn-status" id="turn-status" data-turn="player" role="status" aria-live="polite">
-            <span class="turn-radar" aria-hidden="true"></span>
-            <div>
-              <strong id="turn-title">Твой ход</strong>
-              <span id="turn-subtitle">Выбери клетку на поле соперника или скажи «Бэ пять»</span>
-            </div>
-          </div>
+        <div class="score-dock" id="score-dock">
           <div class="score-chips">
             <div class="score-chip score-player">
               <span>Ты потопил</span>
@@ -241,6 +213,15 @@
               <span id="score-ai-label">Ника потопила</span>
               <strong id="score-ai">0</strong>
               <small>из 10</small>
+            </div>
+          </div>
+        </div>
+        <div class="battle-topbar panel">
+          <div class="turn-status" id="turn-status" data-turn="player" role="status" aria-live="polite">
+            <span class="turn-radar" aria-hidden="true"></span>
+            <div>
+              <strong id="turn-title">Твой ход</strong>
+              <span id="turn-subtitle">Выбери клетку на поле соперника или скажи «Бэ пять»</span>
             </div>
           </div>
           <div class="battle-actions">
@@ -554,14 +535,6 @@
       </form>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <span>Морской бой с характером</span>
-    <span class="footer-dot" aria-hidden="true">•</span>
-    <span>статичный сайт для GitHub Pages, без сборки</span>
-    <span class="footer-dot" aria-hidden="true">•</span>
-    <span>твои данные остаются в браузере</span>
-  </footer>
 
   <!-- Результат выстрела -->
   <div class="result-banner" id="result-banner" role="status" aria-live="assertive" hidden>

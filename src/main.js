@@ -37,6 +37,9 @@ let lastChatSpeak = null;
 let peekOwn = false;
 let boardFocus = 'enemy';
 let chatPreviewText = '';
+let shotBusy = false;
+let heldFocus = null;
+const SHOT_HOLD_MS = 850;
 
 const els = {
   tabBtn: (id) => document.getElementById(`tab-btn-${id}`),
@@ -360,7 +363,8 @@ function applyBoardFocus() {
   const inBattle = Boolean(game && game.phase === 'battle');
   const playerTurn = Boolean(game && game.turn === 'player');
   let focus = boardFocus;
-  if (focus !== 'both' && inBattle) {
+  if (inBattle && heldFocus) focus = heldFocus;
+  else if (focus !== 'both' && inBattle) {
     if (inBattle && playerTurn && peekOwn) focus = 'player';
     else focus = playerTurn ? 'enemy' : 'player';
   }
@@ -703,26 +707,36 @@ function showBattle() {
 }
 
 function handleEnemyCellClick(index) {
-  if (game.phase !== 'battle' || game.turn !== 'player') return;
+  if (shotBusy || game.phase !== 'battle' || game.turn !== 'player') return;
   const cell = els.enemyBoard.querySelector(`button[data-cell="${index}"]`);
   if (cell.classList.contains('is-miss') || cell.classList.contains('is-hit') || cell.classList.contains('is-sunk')) return;
-  firePlayerShot(index);
+  void firePlayerShot(index);
 }
 
-function firePlayerShot(index) {
+async function firePlayerShot(index) {
+  if (shotBusy) return;
+  const g = game;
   const result = playerFire(game, index);
   if (!result.ok) return;
+  shotBusy = true;
+  heldFocus = 'enemy';
   peekOwn = false;
   applyBoardFocus();
   applyShotVisuals(els.enemyBoard, result, 'ai');
-  sfx.play(result.result === 'miss' ? 'miss' : 'hit');
+  sfx.play(result.result === 'miss' ? 'miss' : result.result === 'sunk' ? 'sunk' : 'hit');
   showResultBanner(result.result, index, 'player');
   void sayEvent(result.result === 'miss' ? 'playerMiss' : result.result === 'hit' ? 'playerHit' : 'playerSunk', battleContext({ cell: cellName(index), ship: result.ship?.size }));
   updateScores();
-  if (game.phase === 'over') { endGame(); return; }
+  await delay(SHOT_HOLD_MS);
+  shotBusy = false;
+  heldFocus = null;
+  if (game !== g) return;
+  if (g.phase === 'over') { endGame(); return; }
   if (game.turn === 'ai') {
     setStatus('ai', `${persona.name} целится…`);
-    void triggerAiShotAfter(600);
+    void triggerAiShotAfter(500);
+  } else {
+    applyBoardFocus();
   }
 }
 
@@ -732,6 +746,7 @@ function applyShotVisuals(boardEl, shot, owner) {
     if (cell) cell.classList.add(cls);
   };
   mark(shot.cell, `is-${shot.result}`);
+  mark(shot.cell, 'is-shot');
   if (shot.result === 'sunk' && shot.sunkCells) {
     for (const index of shot.sunkCells) mark(index, 'is-sunk');
   }
@@ -747,13 +762,16 @@ function triggerAiShotAfter(ms) {
 }
 
 async function triggerAiShot() {
-  if (game.phase !== 'battle' || game.turn !== 'ai') return;
+  if (shotBusy || game.phase !== 'battle' || game.turn !== 'ai') return;
+  const g = game;
+  shotBusy = true;
+  heldFocus = 'player';
   setStatus('ai', `${persona.name} целится…`);
   const available = [];
   for (let i = 0; i < 100; i += 1) {
     if (game.player.board.shots[i] === null) available.push(i);
   }
-  if (!available.length) return;
+  if (!available.length) { shotBusy = false; heldFocus = null; return; }
   let index = ai.chooseShot();
   if (!available.includes(index)) index = available[Math.floor(Math.random() * available.length)];
 
@@ -761,18 +779,24 @@ async function triggerAiShot() {
   if (target) target.classList.add('is-target');
 
   await delay(450);
+  if (game !== g || g.phase !== 'battle') { shotBusy = false; heldFocus = null; return; }
   const result = aiFire(game, index);
   ai.record(index, result.result, result.sunkCells);
   if (target) target.classList.remove('is-target');
   applyShotVisuals(els.playerBoard, result, 'player');
-  sfx.play(result.result === 'miss' ? 'miss' : 'hit');
+  sfx.play(result.result === 'miss' ? 'miss' : result.result === 'sunk' ? 'sunk' : 'hit');
   showResultBanner(result.result, index, 'ai');
-  await sayEvent(result.result === 'miss' ? 'aiMiss' : result.result === 'hit' ? 'aiHit' : 'aiSunk', battleContext({ cell: cellName(index), ship: result.ship?.size }));
+  const speech = sayEvent(result.result === 'miss' ? 'aiMiss' : result.result === 'hit' ? 'aiHit' : 'aiSunk', battleContext({ cell: cellName(index), ship: result.ship?.size }));
   updateScores();
-  if (game.phase === 'over') { endGame(); return; }
+  await Promise.all([delay(SHOT_HOLD_MS), speech]);
+  shotBusy = false;
+  heldFocus = null;
+  if (game !== g) return;
+  if (g.phase === 'over') { endGame(); return; }
   if (game.turn === 'player') {
     setStatus('player', 'Твой ход — выбирай клетку на поле соперника.');
   } else {
+    applyBoardFocus();
     await triggerAiShotAfter(550);
   }
 }
@@ -831,6 +855,7 @@ function endGame() {
 els.btnSurrender.onclick = () => {
   if (game.phase !== 'battle') return;
   if (!window.confirm('Сдаться и засчитать поражение?')) return;
+  shotBusy = false;
   surrender(game);
   endGame();
 };
@@ -1242,6 +1267,8 @@ function burstConfetti(colors) {
 function delay(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
 function startNewGame() {
+  shotBusy = false;
+  heldFocus = null;
   game = createGame();
   ai = createAiBrain(Math.random);
   riddleCurrent = null;

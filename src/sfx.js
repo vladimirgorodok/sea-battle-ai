@@ -64,11 +64,13 @@ export class Sfx {
     if (!this.ctx) return;
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     if (kind === 'miss') {
-      this.noise({ duration: 0.22, gain: 0.06, from: 900, to: 240 });
-      this.tone({ from: 360, to: 170, duration: 0.2, gain: 0.025, delay: 0.05 });
+      this.tone({ from: 520, to: 120, duration: 0.16, type: 'sine', gain: 0.06 });
+      this.noise({ duration: 0.32, gain: 0.055, from: 1400, to: 320, delay: 0.03, q: 1.1 });
+      this.noise({ duration: 0.2, gain: 0.022, from: 2600, to: 900, delay: 0.12 });
     } else if (kind === 'hit') {
-      this.noise({ duration: 0.28, gain: 0.12, from: 1800, to: 160 });
-      this.tone({ from: 150, to: 55, duration: 0.3, type: 'triangle', gain: 0.14 });
+      this.noise({ duration: 0.24, gain: 0.13, from: 2000, to: 140 });
+      this.tone({ from: 170, to: 50, duration: 0.34, type: 'triangle', gain: 0.16 });
+      this.noise({ duration: 0.36, gain: 0.05, from: 600, to: 90, delay: 0.06, q: 0.6 });
     } else if (kind === 'sunk') {
       this.noise({ duration: 0.65, gain: 0.14, from: 1500, to: 90, q: 0.6 });
       this.tone({ from: 240, to: 50, duration: 0.6, type: 'sawtooth', gain: 0.075 });
